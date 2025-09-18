@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dynamic Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+        overflow: hidden;
+      }
+
+      /* Dynamic Background Animation */
+      .animated-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          -45deg,
+          #ee7752,
+          #e73c7e,
+          #23a6d5,
+          #23d5ab,
+          #667eea,
+          #764ba2
+        );
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        z-index: -1;
+      }
+
+      .floating-shapes {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      .shape {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        animation: float 20s infinite linear;
+      }
+
+      .shape:nth-child(1) {
+        width: 80px;
+        height: 80px;
+        left: 10%;
+        animation-delay: 0s;
+      }
+
+      .shape:nth-child(2) {
+        width: 120px;
+        height: 120px;
+        left: 20%;
+        animation-delay: 2s;
+      }
+
+      .shape:nth-child(3) {
+        width: 60px;
+        height: 60px;
+        left: 70%;
+        animation-delay: 4s;
+      }
+
+      .shape:nth-child(4) {
+        width: 100px;
+        height: 100px;
+        left: 80%;
+        animation-delay: 6s;
+      }
+
+      .shape:nth-child(5) {
+        width: 90px;
+        height: 90px;
+        left: 50%;
+        animation-delay: 8s;
+      }
+
+      @keyframes gradientShift {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      @keyframes float {
+        0% {
+          transform: translateY(100vh) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-100px) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      /* Enhanced Dynamic Button Animations */
+      .calculator-button {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        transform-style: preserve-3d;
+      }
+
+      .calculator-button::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.6) 0%,
+          rgba(255, 255, 255, 0.1) 70%
+        );
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.6s ease-out, height 0.6s ease-out,
+          opacity 0.6s ease-out;
+        opacity: 0;
+      }
+
+      .calculator-button::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        transition: left 0.5s ease-out;
+      }
+
+      .calculator-button:hover::after {
+        left: 100%;
+      }
+
+      .calculator-button:active::before {
+        width: 300px;
+        height: 300px;
+        opacity: 1;
+      }
+
+      .calculator-button:hover {
+        transform: translateY(-4px) rotateX(5deg);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3),
+          0 5px 15px rgba(0, 0, 0, 0.2);
+        filter: brightness(1.1);
+      }
+
+      .calculator-button:active {
+        transform: translateY(-1px) scale(0.96) rotateX(2deg);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        filter: brightness(1.2);
+      }
+
+      /* Number buttons special effects */
+      .number-btn:hover {
+        animation: numberGlow 0.6s ease-in-out;
+      }
+
+      @keyframes numberGlow {
+        0%,
+        100% {
+          box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3),
+            0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        50% {
+          box-shadow: 0 15px 35px rgba(255, 255, 255, 0.4),
+            0 5px 15px rgba(255, 255, 255, 0.3);
+        }
+      }
+
+      /* Operator buttons special effects */
+      .operator-btn:hover {
+        animation: operatorPulse 0.8s ease-in-out;
+      }
+
+      @keyframes operatorPulse {
+        0%,
+        100% {
+          transform: translateY(-4px) rotateX(5deg) scale(1);
+        }
+        50% {
+          transform: translateY(-6px) rotateX(8deg) scale(1.05);
+        }
+      }
+
+      /* Action buttons special effects */
+      .action-btn:hover {
+        animation: actionShake 0.5s ease-in-out;
+      }
+
+      @keyframes actionShake {
+        0%,
+        100% {
+          transform: translateY(-4px) rotateX(5deg) rotateZ(0deg);
+        }
+        25% {
+          transform: translateY(-5px) rotateX(6deg) rotateZ(1deg);
+        }
+        75% {
+          transform: translateY(-5px) rotateX(6deg) rotateZ(-1deg);
+        }
+      }
+
+      /* Pulse animation for equals button */
+      .equals-btn {
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+        }
+        70% {
+          box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+        }
+      }
+
+      .display-animation {
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0.7;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* Calculator container animation */
+      .calculator-container {
+        animation: slideIn 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(50px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <!-- Dynamic Animated Background -->
+    <div class="animated-bg"></div>
+
+    <!-- Floating Shapes -->
+    <div class="floating-shapes">
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
+    </div>
+
+    <div
+      class="calculator-container bg-white/10 backdrop-blur-lg rounded-3xl p-6 shadow-2xl border border-white/20 w-full max-w-sm"
+    >
+      <!-- Display -->
+      <div class="bg-black/20 rounded-2xl p-6 mb-6 backdrop-blur-sm">
+        <div
+          id="previousOperation"
+          class="text-white/60 text-sm h-6 text-right overflow-hidden"
+        ></div>
+        <div
+          id="display"
+          class="text-white text-3xl md:text-4xl font-semibold text-right mt-2 min-h-[3rem] flex items-end justify-end display-animation"
+        >
+          0
+        </div>
+      </div>
+
+      <!-- Buttons Grid -->
+      <div class="grid grid-cols-4 gap-3">
+        <!-- Row 1 -->
+        <button
+          onclick="clearAll()"
+          class="calculator-button action-btn bg-red-500/80 hover:bg-red-500 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm"
+        >
+          AC
+        </button>
+        <button
+          onclick="clearEntry()"
+          class="calculator-button action-btn bg-orange-500/80 hover:bg-orange-500 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm"
+        >
+          CE
+        </button>
+        <button
+          onclick="deleteLast()"
+          class="calculator-button action-btn bg-orange-500/80 hover:bg-orange-500 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm"
+        >
+          ⌫
+        </button>
+        <button
+          onclick="inputOperator('/')"
+          class="calculator-button operator-btn bg-blue-500/80 hover:bg-blue-500 text-white font-semibold py-4 rounded-xl text-xl backdrop-blur-sm"
+        >
+          ÷
+        </button>
+
+        <!-- Row 2 -->
+        <button
+          onclick="inputNumber('7')"
+          class="calculator-button number-btn bg-white/20 hover:bg-white/30 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm"
+        >
+          7
+        </button>
+        <button
+          onclick="inputNumber('8')"
+          class="calculator-button number-btn bg-white/20 hover:bg-white/30 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm"
+        >
+          8
+        </button>
+        <button
+          onclick="inputNumber('9')"
+          class="calculator-button number-btn bg-white/20 hover:bg-white/30 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm"
+        >
+          9
+        </button>
+        <button
+          onclick="inputOperator('*')"
+          class="calculator-button operator-btn bg-blue-500/80 hover:bg-blue-500 text-white font-semibold py-4 rounded-xl text-xl backdrop-blur-sm"
+        >
+          ×
+        </button>
+
+        <!-- Row 3 -->
+        <button
+          onclick="inputNumber('4')"
+          class="calculator-button number-btn bg-white/20 hover:bg-white/30 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm"
+        >
+          4
+        </button>
+        <button
+          onclick="inputNumber('5')"
+          class="calculator-button number-btn bg-white/20 hover:bg-white/30 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm"
+        >
+          5
+        </button>
+        <button
+          onclick="inputNumber('6')"
+          class="calculator-button number-btn bg-white/20 hover:bg-white/30 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm"
+        >
+          6
+        </button>
+        <button
+          onclick="inputOperator('-')"
+          class="calculator-button operator-btn bg-blue-500/80 hover:bg-blue-500 text-white font-semibold py-4 rounded-xl text-xl backdrop-blur-sm"
+        >
+          −
+        </button>
+
+        <!-- Row 4 -->
+        <button
+          onclick="inputNumber('1')"
+          class="calculator-button number-btn bg-white/20 hover:bg-white/30 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm"
+        >
+          1
+        </button>
+        <button
+          onclick="inputNumber('2')"
+          class="calculator-button number-btn bg-white/20 hover:bg-white/30 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm"
+        >
+          2
+        </button>
+        <button
+          onclick="inputNumber('3')"
+          class="calculator-button number-btn bg-white/20 hover:bg-white/30 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm"
+        >
+          3
+        </button>
+        <button
+          onclick="inputOperator('+')"
+          class="calculator-button operator-btn bg-blue-500/80 hover:bg-blue-500 text-white font-semibold py-4 rounded-xl text-xl backdrop-blur-sm"
+        >
+          +
+        </button>
+
+        <!-- Row 5 -->
+        <button
+          onclick="inputNumber('0')"
+          class="calculator-button number-btn bg-white/20 hover:bg-white/30 text-white font-semibold py-4 rounded-xl text-lg backdrop-blur-sm col-span-2"
+        >
+          0
+        </button>
+        <button
+          onclick="inputDecimal()"
+          class="calculator-button number-btn bg-white/20 hover:bg-white/30 text-white font-semibold py-4 rounded-xl text-xl backdrop-blur-sm"
+        >
+          .
+        </button>
+        <button
+          onclick="calculate()"
+          class="calculator-button equals-btn bg-green-500/80 hover:bg-green-500 text-white font-semibold py-4 rounded-xl text-xl backdrop-blur-sm"
+        >
+          =
+        </button>
+      </div>
+    </div>
+
+    <script>
+      let currentInput = "0";
+      let previousInput = "";
+      let operator = "";
+      let waitingForOperand = false;
+
+      const display = document.getElementById("display");
+      const previousOperation = document.getElementById("previousOperation");
+
+      function updateDisplay() {
+        display.textContent = formatNumber(currentInput);
+        display.classList.add("display-animation");
+        setTimeout(() => display.classList.remove("display-animation"), 300);
+      }
+
+      function updatePreviousOperation() {
+        if (previousInput && operator) {
+          const operatorSymbol =
+            {
+              "+": "+",
+              "-": "−",
+              "*": "×",
+              "/": "÷",
+            }[operator] || operator;
+          previousOperation.textContent = `${formatNumber(
+            previousInput
+          )} ${operatorSymbol}`;
+        } else {
+          previousOperation.textContent = "";
+        }
+      }
+
+      function formatNumber(num) {
+        if (num.toString().length > 12) {
+          return parseFloat(num).toExponential(6);
+        }
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
+
+      function inputNumber(num) {
+        if (waitingForOperand) {
+          currentInput = num;
+          waitingForOperand = false;
+        } else {
+          currentInput = currentInput === "0" ? num : currentInput + num;
+        }
+        updateDisplay();
+      }
+
+      function inputDecimal() {
+        if (waitingForOperand) {
+          currentInput = "0.";
+          waitingForOperand = false;
+        } else if (currentInput.indexOf(".") === -1) {
+          currentInput += ".";
+        }
+        updateDisplay();
+      }
+
+      function inputOperator(nextOperator) {
+        const inputValue = parseFloat(currentInput.replace(/,/g, ""));
+
+        if (previousInput === "") {
+          previousInput = inputValue;
+        } else if (operator) {
+          const currentValue = previousInput || 0;
+          const newValue = performCalculation(
+            currentValue,
+            inputValue,
+            operator
+          );
+
+          currentInput = String(newValue);
+          previousInput = newValue;
+          updateDisplay();
+        }
+
+        waitingForOperand = true;
+        operator = nextOperator;
+        updatePreviousOperation();
+      }
+
+      function performCalculation(firstOperand, secondOperand, operator) {
+        switch (operator) {
+          case "+":
+            return firstOperand + secondOperand;
+          case "-":
+            return firstOperand - secondOperand;
+          case "*":
+            return firstOperand * secondOperand;
+          case "/":
+            return secondOperand !== 0 ? firstOperand / secondOperand : 0;
+          default:
+            return secondOperand;
+        }
+      }
+
+      function calculate() {
+        const inputValue = parseFloat(currentInput.replace(/,/g, ""));
+
+        if (previousInput !== "" && operator) {
+          const newValue = performCalculation(
+            previousInput,
+            inputValue,
+            operator
+          );
+          currentInput = String(newValue);
+          previousInput = "";
+          operator = "";
+          waitingForOperand = true;
+          updateDisplay();
+          updatePreviousOperation();
+        }
+      }
+
+      function clearAll() {
+        currentInput = "0";
+        previousInput = "";
+        operator = "";
+        waitingForOperand = false;
+        updateDisplay();
+        updatePreviousOperation();
+      }
+
+      function clearEntry() {
+        currentInput = "0";
+        updateDisplay();
+      }
+
+      function deleteLast() {
+        if (currentInput.length > 1) {
+          currentInput = currentInput.slice(0, -1);
+        } else {
+          currentInput = "0";
+        }
+        updateDisplay();
+      }
+
+      // Keyboard support
+      document.addEventListener("keydown", function (event) {
+        const key = event.key;
+
+        if (key >= "0" && key <= "9") {
+          inputNumber(key);
+        } else if (key === ".") {
+          inputDecimal();
+        } else if (key === "+" || key === "-" || key === "*" || key === "/") {
+          inputOperator(key);
+        } else if (key === "Enter" || key === "=") {
+          event.preventDefault();
+          calculate();
+        } else if (key === "Escape") {
+          clearAll();
+        } else if (key === "Backspace") {
+          event.preventDefault();
+          deleteLast();
+        }
+      });
+
+      // Initialize display
+      updateDisplay();
+    </script>
+    <script>
+      (function () {
+        function c() {
+          var b = a.contentDocument || a.contentWindow.document;
+          if (b) {
+            var d = b.createElement("script");
+            d.innerHTML =
+              "window.__CF$cv$params={r:'97b613adc5e33b34',t:'MTc1NzI0Njc1My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+            b.getElementsByTagName("head")[0].appendChild(d);
+          }
+        }
+        if (document.body) {
+          var a = document.createElement("iframe");
+          a.height = 1;
+          a.width = 1;
+          a.style.position = "absolute";
+          a.style.top = 0;
+          a.style.left = 0;
+          a.style.border = "none";
+          a.style.visibility = "hidden";
+          document.body.appendChild(a);
+          if ("loading" !== document.readyState) c();
+          else if (window.addEventListener)
+            document.addEventListener("DOMContentLoaded", c);
+          else {
+            var e = document.onreadystatechange || function () {};
+            document.onreadystatechange = function (b) {
+              e(b);
+              "loading" !== document.readyState &&
+                ((document.onreadystatechange = e), c());
+            };
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
